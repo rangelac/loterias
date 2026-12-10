@@ -8,7 +8,11 @@ services:
     environment:
       ENVIRONMENT: production
       DOMAIN: ${DOMAIN:-loterias.cartao.in}
+      SITE_URL: ${SITE_URL:-https://loterias.cartao.in}
       DB_PATH: /app/data/loterias.db
+      ADSENSE_CLIENT_ID: ${ADSENSE_CLIENT_ID:-ca-pub-8978289829739285}
+      ADSENSE_SLOT_TOP: ${ADSENSE_SLOT_TOP:-}
+      ADSENSE_SLOT_BOTTOM: ${ADSENSE_SLOT_BOTTOM:-}
     volumes:
       - loterias_data:/app/data
     networks:
