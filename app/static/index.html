@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loterias Caixa — Conferidor, Gerador e Simulador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">LC</span>
+        <div>
+          <h1>Loterias <span class="accent">Caixa</span></h1>
+          <p class="subtitle">Conferidor, Gerador Estratégico &amp; Simulador</p>
+        </div>
+      </div>
+      <div class="domain-pill">loterias.cartao.in</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Modality Selector -->
+    <section class="modality-bar" id="modalityBar" aria-label="Modalidades"></section>
+
+    <!-- Official Result Banner -->
+    <section class="card result-banner" id="resultBanner">
+      <div class="result-top">
+        <div>
+          <div class="result-meta" id="resultMeta">Carregando último concurso...</div>
+          <h2 class="result-title" id="resultTitle">—</h2>
+        </div>
+        <div class="contest-nav">
+          <button type="button" class="btn btn-ghost btn-sm" id="prevContestBtn" title="Concurso anterior">◀ Anterior</button>
+          <div class="contest-search">
+            <input type="number" id="contestInput" placeholder="Concurso #" min="1" />
+            <button type="button" class="btn btn-secondary btn-sm" id="loadContestBtn">Buscar</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="latestContestBtn">Último</button>
+        </div>
+      </div>
+
+      <div class="drawn-area" id="drawnArea"></div>
+
+      <div class="result-bottom" id="resultBottom"></div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="checker">Conferidor</button>
+      <button type="button" class="tab-btn" data-tab="generator">Gerador Estratégico</button>
+      <button type="button" class="tab-btn" data-tab="simulator">Simulador &amp; Bolão</button>
+      <button type="button" class="tab-btn" data-tab="stats">Estatísticas &amp; Meus Jogos</button>
+    </nav>
+
+    <!-- TAB 1: CHECKER -->
+    <section class="tab-panel active" id="tab-checker">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Volante Digital</h3>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="checkerSurpriseBtn">Surpresinha</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="checkerClearBtn">Limpar</button>
+            </div>
+          </div>
+          <p class="hint" id="checkerVolanteHint">Selecione as dezenas no volante e adicione à lista de conferência.</p>
+          <div class="volante-grid" id="checkerVolante"></div>
+
+          <div id="checkerTrevosWrap" class="hidden trevos-wrap">
+            <label class="field-label">Trevos da Sorte (selecione 2 ou mais):</label>
+            <div class="trevos-grid" id="checkerTrevos"></div>
+          </div>
+
+          <div class="volante-footer">
+            <div class="cost-preview">
+              Selecionadas: <strong id="checkerPickCount">0</strong> · Custo: <strong id="checkerPickCost">R$ 0,00</strong>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="addVolanteGameBtn">+ Adicionar à lista</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="saveVolanteGameBtn">Salvar jogo</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="backtestVolanteBtn">Testar nos últimos 15</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Conferência em Lote</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="loadSavedToCheckerBtn">Carregar Meus Jogos</button>
+          </div>
+
+          <div class="source-toggle">
+            <label class="radio-pill">
+              <input type="radio" name="drawSource" value="official" checked />
+              <span>Concurso Oficial (<span id="officialContestBadge">atual</span>)</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="drawSource" value="manual" />
+              <span>Digitar sorteio manual</span>
+            </label>
+          </div>
+
+          <div id="manualDrawBox" class="hidden manual-box">
+            <label class="field-label" for="manualDrawnInput">Dezenas sorteadas (separadas por espaço ou vírgula):</label>
+            <input type="text" id="manualDrawnInput" class="input" placeholder="Ex: 04 12 23 38 45 59" />
+            <div id="manualTrevosWrap" class="hidden" style="margin-top:8px;">
+              <label class="field-label" for="manualTrevosInput">Trevos sorteados (ex: 2 5):</label>
+              <input type="text" id="manualTrevosInput" class="input" placeholder="Ex: 2 5" />
+            </div>
+          </div>
+
+          <label class="field-label" for="bulkGamesInput">Seus jogos (um jogo por linha):</label>
+          <textarea id="bulkGamesInput" class="textarea" rows="8" placeholder="Cole ou digite um jogo por linha&#10;Ex:&#10;04 12 23 38 45 59&#10;07, 14, 21, 33, 44, 52"></textarea>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="runCheckBtn">Conferir Jogos</button>
+            <button type="button" class="btn btn-ghost" id="clearBulkBtn">Limpar lista</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="checkerResultsArea" class="results-area"></div>
+    </section>
+
+    <!-- TAB 2: GENERATOR -->
+    <section class="tab-panel" id="tab-generator">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Configurar Gerador</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="genPickCount">Dezenas por jogo</label>
+              <select id="genPickCount" class="input"></select>
+            </div>
+            <div>
+              <label class="field-label" for="genQuantity">Quantidade de jogos</label>
+              <input type="number" id="genQuantity" class="input" value="5" min="1" max="50" />
+            </div>
+            <div id="genTrevosWrap" class="hidden">
+              <label class="field-label" for="genTrevosCount">Trevos por jogo</label>
+              <select id="genTrevosCount" class="input">
+                <option value="2">2 trevos (padrão)</option>
+                <option value="3">3 trevos</option>
+                <option value="4">4 trevos</option>
+                <option value="5">5 trevos</option>
+                <option value="6">6 trevos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div>
+              <label class="field-label" for="genEvenOdd">Pares / Ímpares</label>
+              <select id="genEvenOdd" class="input">
+                <option value="any">Livre (aleatório puro)</option>
+                <option value="balanced">Equilibrado (~50% / 50%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="genLowHigh">Baixos / Altos</label>
+              <select id="genLowHigh" class="input">
+                <option value="any">Livre</option>
+                <option value="balanced">Equilibrado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="check-item">
+              <input type="checkbox" id="genHotWeights" />
+              <span>Priorizar dezenas mais sorteadas nos últimos 15 concursos</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="genWheeling" />
+              <span>Modo Fechamento (combinar apenas as dezenas do conjunto selecionado ao lado)</span>
+            </label>
+          </div>
+
+          <div class="cost-box" id="genCostPreview">Estimativa total: R$ 0,00</div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="runGenerateBtn">Gerar Jogos</button>
+            <button type="button" class="btn btn-ghost" id="resetGenFiltersBtn">Limpar marcações</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Marcação no Volante (Fixas / Excluídas / Fechamento)</h3>
+            <div class="mode-pills">
+              <button type="button" class="mode-pill active" data-gen-mode="fixed">Fixas</button>
+              <button type="button" class="mode-pill" data-gen-mode="excluded">Excluir</button>
+              <button type="button" class="mode-pill" data-gen-mode="pool">Fechamento</button>
+            </div>
+          </div>
+          <p class="hint" id="genModeHint">Clique nos números para marcá-los como <strong>Fixas</strong> (aparecem em todos os jogos).</p>
+          <div class="volante-grid" id="genVolante"></div>
+          <div class="legend-row">
+            <span><i class="dot dot-fixed"></i> Fixas (<span id="fixedCount">0</span>)</span>
+            <span><i class="dot dot-excluded"></i> Excluídas (<span id="excludedCount">0</span>)</span>
+            <span><i class="dot dot-pool"></i> Fechamento (<span id="poolCount">0</span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="generatorResultsArea" class="results-area"></div>
+    </section>
+
+    <!-- TAB 3: SIMULATOR & BOLAO -->
+    <section class="tab-panel" id="tab-simulator">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Simulador Monte Carlo</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="simSurpriseBtn">Preencher Surpresinha</button>
+          </div>
+          <label class="field-label" for="simNumbersInput">Dezenas do seu jogo:</label>
+          <input type="text" id="simNumbersInput" class="input" placeholder="Ex: 05 14 23 31 44 58" />
+          <div id="simTrevosWrap" class="hidden" style="margin-top:8px;">
+            <label class="field-label" for="simTrevosInput">Trevos (+Milionária, ex: 1 4):</label>
+            <input type="text" id="simTrevosInput" class="input" value="1 4" />
+          </div>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div>
+              <label class="field-label" for="simIterations">Quantidade de sorteios simulados</label>
+              <select id="simIterations" class="input">
+                <option value="500">500 sorteios</option>
+                <option value="2000" selected>2.000 sorteios</option>
+                <option value="10000">10.000 sorteios</option>
+                <option value="25000">25.000 sorteios</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="runSimBtn">Rodar Simulação</button>
+          </div>
+          <div id="simOutput" class="sim-output"></div>
+        </div>
+
+        <div class="card">
+          <h3>Probabilidades Oficiais &amp; Calculadora de Bolão</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="probPickSelect">Dezenas marcadas</label>
+              <select id="probPickSelect" class="input"></select>
+            </div>
+            <div>
+              <label class="field-label">Valor da aposta</label>
+              <div class="stat-pill" id="probBetCost">R$ 0,00</div>
+            </div>
+          </div>
+          <div id="probTableWrap" class="table-wrap" style="margin-top:12px;"></div>
+
+          <hr class="divider" />
+          <h4>Calculadora de Bolão</h4>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="bolaoTotalValue">Valor total dos jogos (R$)</label>
+              <input type="number" id="bolaoTotalValue" class="input" value="120" min="1" step="0.5" />
+            </div>
+            <div>
+              <label class="field-label" for="bolaoShares">Número de cotas</label>
+              <input type="number" id="bolaoShares" class="input" value="10" min="2" max="500" />
+            </div>
+            <div>
+              <label class="field-label" for="bolaoFee">Taxa organização (%)</label>
+              <input type="number" id="bolaoFee" class="input" value="0" min="0" max="35" step="1" />
+            </div>
+            <div>
+              <label class="field-label" for="bolaoPrizeExample">Simular prêmio ganho (R$)</label>
+              <input type="number" id="bolaoPrizeExample" class="input" value="50000" min="0" step="100" />
+            </div>
+          </div>
+          <div id="bolaoSummary" class="bolao-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STATS & SAVED GAMES -->
+    <section class="tab-panel" id="tab-stats">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Estatísticas (Últimos 15 Concursos)</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshStatsBtn">Atualizar</button>
+          </div>
+          <div id="statsContent">Carregando estatísticas...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Meus Jogos Salvos</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="checkAllSavedBtn">Conferir Todos</button>
+          </div>
+          <div id="savedGamesList">Carregando jogos salvos...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>Loterias.cartao.in — Resultados obtidos da API pública da Caixa Econômica Federal com cache local. Conferência informativa; confira sempre seu bilhete oficial.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

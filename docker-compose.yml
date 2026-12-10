@@ -1,0 +1,22 @@
+services:
+  loterias-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: loterias-web
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DOMAIN: ${DOMAIN:-loterias.cartao.in}
+      DB_PATH: /app/data/loterias.db
+    volumes:
+      - loterias_data:/app/data
+    networks:
+      - escavador-emendas_default
+
+networks:
+  escavador-emendas_default:
+    external: true
+
+volumes:
+  loterias_data:
